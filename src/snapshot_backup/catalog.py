@@ -33,11 +33,15 @@ def connect(root: Path, create: bool = False) -> sqlite3.Connection:
     db = sqlite3.connect(
         file.as_uri() + ("?mode=rwc" if create else "?mode=rw"), uri=True, autocommit=True
     )
-    db.execute("PRAGMA foreign_keys=ON")
-    db.execute("PRAGMA journal_mode=DELETE")
-    db.execute("PRAGMA synchronous=EXTRA")
-    db.execute("PRAGMA fullfsync=ON")
-    db.execute("PRAGMA busy_timeout=5000")
+    try:
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA journal_mode=DELETE")
+        db.execute("PRAGMA synchronous=EXTRA")
+        db.execute("PRAGMA fullfsync=ON")
+        db.execute("PRAGMA busy_timeout=5000")
+    except BaseException:
+        db.close()
+        raise
     return db
 
 
