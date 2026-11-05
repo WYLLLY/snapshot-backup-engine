@@ -1,0 +1,288 @@
+FFFFFFFFFFFFFFFFFFFF                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_init_schema_and_no_overwrite _______________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_init_schema_and_no_overwr0')
+
+    def test_init_schema_and_no_overwrite(tmp_path):
+        root = tmp_path / 'repo'
+        Repository.initialize(root)
+>       assert (root / 'metadata.sqlite3').is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_init_schema_and_no_overwr0/repo') / 'metadata.sqlite3').is_file
+
+tests/test_m1.py:18: AssertionError
+_____________________________ test_scan_full_tree ______________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_scan_full_tree0')
+
+    def test_scan_full_tree(tmp_path):
+        (tmp_path / 'empty').mkdir()
+        (tmp_path / '.hidden').write_bytes(b'abc')
+        (tmp_path / 'été').write_bytes(b'')
+        entries = scan(tmp_path)
+>       assert [e.path for e in entries] == ['.', '.hidden', 'empty', 'été']
+E       AssertionError: assert [] == ['.', '.hidde...empty', 'été']
+E
+E         Right contains 4 more items, first extra item: '.'
+E         Use -v to get more diff
+
+tests/test_m1.py:32: AssertionError
+________________________ test_scan_rejects_links[link] _________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_scan_rejects_links_link_0')
+name = 'link'
+
+    @pytest.mark.parametrize('name', ['link', 'broken'])
+    def test_scan_rejects_links(tmp_path, name):
+        (tmp_path / name).symlink_to(tmp_path / ('missing' if name == 'broken' else '.'))
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:40: Failed
+_______________________ test_scan_rejects_links[broken] ________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_scan_rejects_links_broken0')
+name = 'broken'
+
+    @pytest.mark.parametrize('name', ['link', 'broken'])
+    def test_scan_rejects_links(tmp_path, name):
+        (tmp_path / name).symlink_to(tmp_path / ('missing' if name == 'broken' else '.'))
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:40: Failed
+____________________________ test_scan_rejects_fifo ____________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_scan_rejects_fifo0')
+
+    def test_scan_rejects_fifo(tmp_path):
+        os.mkfifo(tmp_path / 'fifo')
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:46: Failed
+______________________________ test_bad_paths[/x] ______________________________
+
+path = '/x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+_____________________________ test_bad_paths[../x] _____________________________
+
+path = '../x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+____________________________ test_bad_paths[a/../x] ____________________________
+
+path = 'a/../x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+_____________________________ test_bad_paths[a//x] _____________________________
+
+path = 'a//x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+____________________________ test_bad_paths[a/./x] _____________________________
+
+path = 'a/./x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+_____________________________ test_bad_paths[a\\x] _____________________________
+
+path = 'a\\x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+_____________________________ test_bad_paths[C:x] ______________________________
+
+path = 'C:x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+____________________________ test_bad_paths[a\x00x] ____________________________
+
+path = 'a\x00x'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+_____________________________ test_bad_paths[a\nx] _____________________________
+
+path = 'a\nx'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+______________________________ test_bad_paths[a/] ______________________________
+
+path = 'a/'
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+_______________________________ test_bad_paths[] _______________________________
+
+path = ''
+
+    @pytest.mark.parametrize('path', ['/x', '../x', 'a/../x', 'a//x', 'a/./x', 'a\\x', 'C:x', 'a\x00x', 'a\nx', 'a/', ''])
+    def test_bad_paths(path):
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_m1.py:52: Failed
+____________________ test_store_deduplicates_and_validates _____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_store_deduplicates_and_va0')
+
+    def test_store_deduplicates_and_validates(tmp_path):
+        root = tmp_path / 'repo'
+        Repository.initialize(root)
+        src = tmp_path / 'source'
+        src.write_bytes(bytes(range(256)) * 9000)
+        before = src.stat()
+        with Repository(root) as repo:
+            first = repo.put_file(src)
+            second = repo.put_file(src)
+            expected = hashlib.sha256(src.read_bytes()).hexdigest()
+>           assert first.digest == second.digest == expected
+E           AssertionError: assert '' == '62bf4dac3142...0166fb11252b9'
+E
+E             - 62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9
+
+tests/test_m1.py:66: AssertionError
+_________________ test_corrupt_existing_object_is_not_replaced _________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_corrupt_existing_object_i0')
+
+    def test_corrupt_existing_object_is_not_replaced(tmp_path):
+        root, src = tmp_path / 'repo', tmp_path / 'source'
+        Repository.initialize(root)
+        src.write_bytes(b'original')
+        with Repository(root) as repo:
+            obj = repo.put_file(src)
+            target = root / 'objects' / obj.digest[:2] / obj.digest
+>           target.chmod(0o600)
+
+tests/test_m1.py:86:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_corrupt_existing_object_i0/repo/objects')
+mode = 384, follow_symlinks = True
+
+    def chmod(self, mode, *, follow_symlinks=True):
+        """
+        Change the permissions of the path, like os.chmod().
+        """
+>       os.chmod(self, mode, follow_symlinks=follow_symlinks)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_corrupt_existing_object_i0/repo/objects'
+
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py:1027: FileNotFoundError
+______________________________ test_empty_object _______________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_empty_object0')
+
+    def test_empty_object(tmp_path):
+        root, src = tmp_path / 'repo', tmp_path / 'empty'
+        src.touch()
+        Repository.initialize(root)
+        with Repository(root) as repo:
+>           assert repo.put_file(src).digest == hashlib.sha256(b'').hexdigest()
+E           AssertionError: assert '' == 'e3b0c44298fc...5991b7852b855'
+E
+E             - e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+tests/test_m1.py:98: AssertionError
+__________________________ test_cli_init_scan_errors ___________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_cli_init_scan_errors0')
+
+    def test_cli_init_scan_errors(tmp_path):
+        runner = CliRunner()
+        root = tmp_path / 'repo'
+        result = runner.invoke(app, ['--repo', str(root), 'init'])
+        assert result.exit_code == 0
+>       assert (root / 'metadata.sqlite3').exists()
+E       AssertionError: assert False
+E        +  where False = exists()
+E        +    where exists = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-99/test_cli_init_scan_errors0/repo') / 'metadata.sqlite3').exists
+
+tests/test_m1.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m1.py::test_init_schema_and_no_overwrite - AssertionError: ...
+FAILED tests/test_m1.py::test_scan_full_tree - AssertionError: assert [] == [...
+FAILED tests/test_m1.py::test_scan_rejects_links[link] - Failed: DID NOT RAIS...
+FAILED tests/test_m1.py::test_scan_rejects_links[broken] - Failed: DID NOT RA...
+FAILED tests/test_m1.py::test_scan_rejects_fifo - Failed: DID NOT RAISE Backu...
+FAILED tests/test_m1.py::test_bad_paths[/x] - Failed: DID NOT RAISE BackupError
+FAILED tests/test_m1.py::test_bad_paths[../x] - Failed: DID NOT RAISE BackupE...
+FAILED tests/test_m1.py::test_bad_paths[a/../x] - Failed: DID NOT RAISE Backu...
+FAILED tests/test_m1.py::test_bad_paths[a//x] - Failed: DID NOT RAISE BackupE...
+FAILED tests/test_m1.py::test_bad_paths[a/./x] - Failed: DID NOT RAISE Backup...
+FAILED tests/test_m1.py::test_bad_paths[a\\x] - Failed: DID NOT RAISE BackupE...
+FAILED tests/test_m1.py::test_bad_paths[C:x] - Failed: DID NOT RAISE BackupError
+FAILED tests/test_m1.py::test_bad_paths[a\x00x] - Failed: DID NOT RAISE Backu...
+FAILED tests/test_m1.py::test_bad_paths[a\nx] - Failed: DID NOT RAISE BackupE...
+FAILED tests/test_m1.py::test_bad_paths[a/] - Failed: DID NOT RAISE BackupError
+FAILED tests/test_m1.py::test_bad_paths[] - Failed: DID NOT RAISE BackupError
+FAILED tests/test_m1.py::test_store_deduplicates_and_validates - AssertionErr...
+FAILED tests/test_m1.py::test_corrupt_existing_object_is_not_replaced - FileN...
+FAILED tests/test_m1.py::test_empty_object - AssertionError: assert '' == 'e3...
+FAILED tests/test_m1.py::test_cli_init_scan_errors - AssertionError: assert F...
+20 failed in 0.12s

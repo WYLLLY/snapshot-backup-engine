@@ -1,0 +1,46 @@
+........................F                                                [100%]
+=================================== FAILURES ===================================
+_____________________ test_sync_failure_closes_descriptors _____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-102/test_sync_failure_closes_descr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10bf0c770>
+
+    def test_sync_failure_closes_descriptors(tmp_path, monkeypatch):
+        import fcntl
+        from snapshot_backup import object_store
+        root, src = tmp_path / 'repo', tmp_path / 'source'
+        Repository.initialize(root)
+        src.write_bytes(b'x')
+        def descriptors():
+            result = set()
+            for fd in range(256):
+                try:
+                    fcntl.fcntl(fd, fcntl.F_GETFD)
+                    result.add(fd)
+                except OSError:
+                    pass
+            return result
+        def fail(fd):
+            raise OSError('sync failure')
+        with Repository(root) as repo:
+            before = descriptors()
+            monkeypatch.setattr(object_store, 'sync', fail)
+            for _ in range(3):
+                with pytest.raises(OSError):
+                    repo.put_file(src)
+>           assert descriptors() == before
+E           AssertionError: assert {0, 1, 2, 3, 4, 5, ...} == {0, 1, 2, 3, 4, 5, ...}
+E
+E             Extra items in the left set:
+E             17
+E             18
+E             19
+E             20
+E             21...
+E
+E             ...Full output truncated, use '-vv' to show
+
+tests/test_m1.py:204: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m1.py::test_sync_failure_closes_descriptors - AssertionErro...
+1 failed, 24 passed in 0.54s
