@@ -299,3 +299,12 @@ def test_corrupt_catalog_exit_code(tmp_path, damage):
     (root / "metadata.sqlite3").write_bytes(damage)
     result = CliRunner().invoke(app, ["--repo", str(root), "verify"])
     assert result.exit_code == 3
+
+
+def test_cli_interruption_exit_130(tmp_path, monkeypatch):
+    def interrupt(root):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Repository, "initialize", interrupt)
+    result = CliRunner().invoke(app, ["--repo", str(tmp_path / "repo"), "init"])
+    assert result.exit_code == 130

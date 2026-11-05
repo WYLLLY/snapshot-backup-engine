@@ -2,7 +2,7 @@
 
 CLI Python de sauvegarde locale versionnée et dédupliquée. Chaque snapshot conserve un manifeste complet dans SQLite ; les contenus SHA-256 sont stockés une seule fois dans un CAS local.
 
-M1 et M2 sont livrés. M3 ajoute vérification, récupération et CI, en cours de validation. [Plan approuvé](docs/technical-plan.md) · [Consignes de contribution](AGENTS.md).
+M1–M3 sont implémentés : sauvegarde, restauration, vérification, récupération et CI. Les validations locales et CI Ubuntu/macOS ont passé. [Plan approuvé](docs/technical-plan.md) · [Consignes de contribution](AGENTS.md).
 
 ## Installation
 
@@ -108,6 +108,6 @@ Les tests SIGKILL valident des morts de processus. La résistance à une vraie c
 .venv/bin/mypy --strict src
 ```
 
-TDD Red → Green → Refactor, preuves conservées dans [M1](docs/verification/m1.md), [M2](docs/verification/m2.md) et le rapport M3 ajouté à sa livraison. Tests sur fichiers/SQLite réels, contraintes, concurrence inter-processus, injections d'E/S et SIGKILL piloté par barrières. La CI exécute Python 3.14 sur Ubuntu et macOS avec actions épinglées par SHA et résultats JUnit.
+TDD Red → Green → Refactor, preuves conservées dans [M1](docs/verification/m1.md), [M2](docs/verification/m2.md) et [M3](docs/verification/m3.md). Tests sur fichiers/SQLite réels, contraintes, concurrence inter-processus, injections d'E/S et SIGKILL piloté par barrières. La CI exécute Python 3.14 sur Ubuntu et macOS avec actions épinglées par SHA et résultats JUnit.
 
 Architecture compacte : CLI → services backup/restore/maintenance → filesystem, CAS et catalogue SQLite ; modèles immuables et responsabilités séparées. Les Skills de milestone et de review sont référencés dans AGENTS.md. Aucune fusion sans autorisation utilisateur et review indépendante.
