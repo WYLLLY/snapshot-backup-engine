@@ -1,0 +1,37 @@
+.........................F                                               [100%]
+=================================== FAILURES ===================================
+__________________ test_retry_after_shard_parent_sync_failure __________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-106/test_retry_after_shard_parent_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10971e690>
+
+    def test_retry_after_shard_parent_sync_failure(tmp_path, monkeypatch):
+        from snapshot_backup import object_store
+        root, src = tmp_path / 'repo', tmp_path / 'source'
+        Repository.initialize(root)
+        src.write_bytes(b'x')
+        identity = (root / 'objects').stat().st_ino
+        original = object_store.sync
+        failed = False
+        retry_syncs = []
+        def once(fd):
+            nonlocal failed
+            if os.fstat(fd).st_ino == identity:
+                if not failed:
+                    failed = True
+                    raise OSError('parent sync interrupted')
+                retry_syncs.append(fd)
+            original(fd)
+        monkeypatch.setattr(object_store, 'sync', once)
+        with Repository(root) as repo:
+            with pytest.raises(OSError, match='parent sync interrupted'):
+                repo.put_file(src)
+            repo.put_file(src)
+>           assert retry_syncs, 'Existing shards still require durable parent publication'
+E           AssertionError: Existing shards still require durable parent publication
+E           assert []
+
+tests/test_m1.py:249: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m1.py::test_retry_after_shard_parent_sync_failure - Asserti...
+1 failed, 25 passed in 0.59s

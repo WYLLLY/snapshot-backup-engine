@@ -27,3 +27,21 @@ Lire [AGENTS.md](AGENTS.md) avant toute intervention. Les Skills propres au proj
 - [Review des restaurations et chemins](.agents/skills/snapshot-restore-review/SKILL.md).
 
 Les exemples d'installation et de sauvegarde/restauration seront ajoutés avec les commandes réellement implémentées. Ne pas utiliser ce dépôt comme outil de sauvegarde à ce stade.
+
+## M1 — commandes disponibles
+
+```sh
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.lock
+.venv/bin/python -m pip install --no-deps -e .
+.venv/bin/sbe --repo ./local-data/repo init
+.venv/bin/sbe --repo ./local-data/repo scan ./source
+.venv/bin/pytest
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/mypy --strict src
+```
+
+Créer le parent `local-data` avant init ; source et dépôt doivent être disjoints. Linux/macOS sur disque local sont les plateformes prévues. Les liens symboliques et fichiers spéciaux sont refusés ; les sources sont lues sans écriture volontaire, mais le système peut mettre à jour atime. La lecture d'une source active n'est pas un snapshot filesystem atomique.
+
+M1 fournit init/scan et le stockage CAS interne, pas encore backup/restore. Les preuves sont conservées dans [docs/verification/m1.md](docs/verification/m1.md).
