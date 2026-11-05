@@ -1,0 +1,177 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_______________ test_complete_independent_snapshots_and_restore ________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_complete_independent_snap0')
+
+    def test_complete_independent_snapshots_and_restore(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        with Repository(root) as repo:
+            first = backup(repo, source)
+>           assert len(first) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:30: AssertionError
+_____________________ test_restore_metadata_and_empty_tree _____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_restore_metadata_and_empt0')
+
+    def test_restore_metadata_and_empty_tree(tmp_path):
+        root, source = tmp_path / 'repo', tmp_path / 'source'
+        source.mkdir()
+        Repository.initialize(root)
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:62: AssertionError
+_________________ test_before_commit_failure_publishes_nothing _________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_before_commit_failure_pub0')
+
+    def test_before_commit_failure_publishes_nothing(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        def fail(point):
+            if point == 'before_commit':
+                raise OSError('injected failure')
+        with Repository(root, fail) as repo:
+>           with pytest.raises(OSError, match='injected'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE OSError
+
+tests/test_m2.py:82: Failed
+____________________________ test_sql_immutability _____________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_sql_immutability0')
+
+    def test_sql_immutability(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:94: AssertionError
+_______________________ test_unsafe_destination[exists] ________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_unsafe_destination_exists0')
+destination = 'exists'
+
+    @pytest.mark.parametrize('destination', ['exists', 'link', 'source', 'repo'])
+    def test_unsafe_destination(tmp_path, destination):
+        root, source = fixture_tree(tmp_path)
+        dest = tmp_path / destination
+        if destination == 'exists':
+            dest.mkdir()
+        elif destination == 'link':
+            dest.symlink_to(tmp_path / 'missing')
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:114: AssertionError
+________________________ test_unsafe_destination[link] _________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_unsafe_destination_link_0')
+destination = 'link'
+
+    @pytest.mark.parametrize('destination', ['exists', 'link', 'source', 'repo'])
+    def test_unsafe_destination(tmp_path, destination):
+        root, source = fixture_tree(tmp_path)
+        dest = tmp_path / destination
+        if destination == 'exists':
+            dest.mkdir()
+        elif destination == 'link':
+            dest.symlink_to(tmp_path / 'missing')
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:114: AssertionError
+_______________________ test_unsafe_destination[source] ________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_unsafe_destination_source0')
+destination = 'source'
+
+    @pytest.mark.parametrize('destination', ['exists', 'link', 'source', 'repo'])
+    def test_unsafe_destination(tmp_path, destination):
+        root, source = fixture_tree(tmp_path)
+        dest = tmp_path / destination
+        if destination == 'exists':
+            dest.mkdir()
+        elif destination == 'link':
+            dest.symlink_to(tmp_path / 'missing')
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:114: AssertionError
+________________________ test_unsafe_destination[repo] _________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_unsafe_destination_repo_0')
+destination = 'repo'
+
+    @pytest.mark.parametrize('destination', ['exists', 'link', 'source', 'repo'])
+    def test_unsafe_destination(tmp_path, destination):
+        root, source = fixture_tree(tmp_path)
+        dest = tmp_path / destination
+        if destination == 'exists':
+            dest.mkdir()
+        elif destination == 'link':
+            dest.symlink_to(tmp_path / 'missing')
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:114: AssertionError
+____________________ test_corruption_prevents_valid_restore ____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_corruption_prevents_valid0')
+
+    def test_corruption_prevents_valid_restore(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        with Repository(root) as repo:
+            sid = backup(repo, source)
+>           assert len(sid) == 36
+E           AssertionError: assert 0 == 36
+E            +  where 0 = len('')
+
+tests/test_m2.py:123: AssertionError
+____________________________ test_cli_snapshot_flow ____________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-109/test_cli_snapshot_flow0')
+
+    def test_cli_snapshot_flow(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        runner = CliRunner()
+        prefix = ['--repo', str(root)]
+        result = runner.invoke(app, prefix + ['backup', str(source)])
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_m2.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m2.py::test_complete_independent_snapshots_and_restore - As...
+FAILED tests/test_m2.py::test_restore_metadata_and_empty_tree - AssertionErro...
+FAILED tests/test_m2.py::test_before_commit_failure_publishes_nothing - Faile...
+FAILED tests/test_m2.py::test_sql_immutability - AssertionError: assert 0 == 36
+FAILED tests/test_m2.py::test_unsafe_destination[exists] - AssertionError: as...
+FAILED tests/test_m2.py::test_unsafe_destination[link] - AssertionError: asse...
+FAILED tests/test_m2.py::test_unsafe_destination[source] - AssertionError: as...
+FAILED tests/test_m2.py::test_unsafe_destination[repo] - AssertionError: asse...
+FAILED tests/test_m2.py::test_corruption_prevents_valid_restore - AssertionEr...
+FAILED tests/test_m2.py::test_cli_snapshot_flow - assert 2 == 0
+10 failed in 0.29s

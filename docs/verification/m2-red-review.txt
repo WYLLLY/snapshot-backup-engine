@@ -1,0 +1,39 @@
+...............F                                                         [100%]
+=================================== FAILURES ===================================
+__________________ test_failed_begin_closes_source_descriptor __________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-114/test_failed_begin_closes_sourc0')
+
+    def test_failed_begin_closes_source_descriptor(tmp_path):
+        import fcntl
+        root, source = fixture_tree(tmp_path)
+        def descriptors():
+            result = set()
+            for fd in range(256):
+                try:
+                    fcntl.fcntl(fd, fcntl.F_GETFD)
+                    result.add(fd)
+                except OSError:
+                    pass
+            return result
+        with Repository(root) as repo, sqlite3.connect(root / 'metadata.sqlite3', autocommit=True) as other:
+            other.execute('BEGIN IMMEDIATE')
+            repo.db.execute('PRAGMA busy_timeout=1')
+            before = descriptors()
+            try:
+                for _ in range(3):
+                    with pytest.raises(sqlite3.OperationalError, match='locked'):
+                        backup(repo, source)
+>               assert descriptors() == before
+E               assert {0, 1, 2, 3, 4, 5, ...} == {0, 1, 2, 3, 4, 5, ...}
+E
+E                 Extra items in the left set:
+E                 17
+E                 18
+E                 15
+E                 Use -v to get more diff
+
+tests/test_m2.py:251: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m2.py::test_failed_begin_closes_source_descriptor - assert ...
+1 failed, 15 passed in 1.26s
