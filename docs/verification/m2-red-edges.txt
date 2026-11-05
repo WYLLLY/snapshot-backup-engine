@@ -1,0 +1,56 @@
+..........F...F                                                          [100%]
+=================================== FAILURES ===================================
+____________ test_punctuation_names_and_file_directory_replacement _____________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-111/test_punctuation_names_and_fil0')
+
+    def test_punctuation_names_and_file_directory_replacement(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        (source / '!first').write_bytes(b'!')
+        with Repository(root) as repo:
+>           sid = backup(repo, source)
+                  ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_m2.py:161:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+repo = <snapshot_backup.catalog.Repository object at 0x10812c120>
+source = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-111/test_punctuation_names_and_fil0/source')
+
+    def backup(repo: Repository, source: Path) -> str:
+        disjoint(repo.root, source)
+        if source.is_symlink():
+            raise BackupError("Source root cannot be a symlink", 2)
+        source = source.resolve()
+        identifier = str(uuid.uuid4())
+        started = time.time_ns()
+        root = os.open(source, DIR_FLAGS)
+        repo.db.execute("BEGIN IMMEDIATE")
+        try:
+            scanned = scan(source)
+            entries: list[ManifestEntry] = []
+            if stamp(os.fstat(root)) != scanned[0].stamp:
+>               raise BackupError("Source root replaced")
+E               snapshot_backup.domain.BackupError: Source root replaced
+
+src/snapshot_backup/backup.py:96: BackupError
+_______________________ test_backup_announces_identifier _______________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-111/test_backup_announces_identifi0')
+
+    def test_backup_announces_identifier(tmp_path):
+        root, source = fixture_tree(tmp_path)
+        result = CliRunner().invoke(app, ['--repo', str(root), 'backup', str(source)])
+        assert result.exit_code == 0
+>       assert result.stdout.strip() in result.stderr
+E       AssertionError: assert 'fc674428-6553-46c6-84f4-edbe68b6cb0b' in ''
+E        +  where 'fc674428-6553-46c6-84f4-edbe68b6cb0b' = <built-in method strip of str object at 0x1081ced30>()
+E        +    where <built-in method strip of str object at 0x1081ced30> = 'fc674428-6553-46c6-84f4-edbe68b6cb0b\n'.strip
+E        +      where 'fc674428-6553-46c6-84f4-edbe68b6cb0b\n' = <Result okay>.stdout
+E        +  and   '' = <Result okay>.stderr
+
+tests/test_m2.py:220: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m2.py::test_punctuation_names_and_file_directory_replacement
+FAILED tests/test_m2.py::test_backup_announces_identifier - AssertionError: a...
+2 failed, 13 passed in 1.13s

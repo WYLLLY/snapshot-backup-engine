@@ -2,7 +2,7 @@
 
 Projet d'outil Python CLI de sauvegarde locale versionnée et dédupliquée.
 
-**Statut : implémentation autorisée, moteur en préparation.** Le [plan technique](docs/technical-plan.md) a été validé le 6 novembre 2026. Aucun milestone n'est encore livré.
+**Statut : M1 livré, M2 validé pour intégration.** Le [plan technique](docs/technical-plan.md) a été validé le 6 novembre 2026.
 
 ## Objectif prévu
 
@@ -45,3 +45,16 @@ python3.14 -m venv .venv
 Créer le parent `local-data` avant init ; source et dépôt doivent être disjoints. Linux/macOS sur disque local sont les plateformes prévues. Les liens symboliques et fichiers spéciaux sont refusés ; les sources sont lues sans écriture volontaire, mais le système peut mettre à jour atime. La lecture d'une source active n'est pas un snapshot filesystem atomique.
 
 M1 fournit init/scan et le stockage CAS interne, pas encore backup/restore. Les preuves sont conservées dans [docs/verification/m1.md](docs/verification/m1.md).
+
+## M2 — sauvegardes et restaurations
+
+```sh
+S1=$(.venv/bin/sbe --repo ./local-data/repo backup ./source)
+.venv/bin/sbe --repo ./local-data/repo snapshots
+.venv/bin/sbe --repo ./local-data/repo ls "$S1"
+.venv/bin/sbe --repo ./local-data/repo restore "$S1" ./restore-s1
+```
+
+La destination doit être inexistante. Aucun fichier ni temporaire restauré n'est créé hors de celle-ci. Les fichiers restaurés sont indépendants du CAS ; une restauration interrompue peut laisser un dossier partiel. Les permissions rwx ordinaires et mtime sont conservées ; propriétaires, ACL, xattrs et bits spéciaux ne le sont pas. Un dossier source actif peut donner une vue multi-fichiers incohérente ; arrêter les applications qui écrivent avant une sauvegarde nécessitant une cohérence applicative.
+
+Les snapshots sont complets, immuables et indépendants, publiés par un unique commit SQLite après synchronisation des objets. Un arrêt précommit peut laisser des objets orphelins, sans publier de manifeste partiel. SQLite utilise foreign_keys=ON, DELETE et synchronous=EXTRA ; les garanties matérielles dépendent du respect des synchronisations. [Preuves M2](docs/verification/m2.md).

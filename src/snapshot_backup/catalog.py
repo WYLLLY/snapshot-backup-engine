@@ -10,6 +10,7 @@ from typing import Self
 from .domain import BackupError, ObjectInfo
 from .filesystem import DIR_FLAGS, disjoint, sync
 from .object_store import Hook, ObjectStore, no_fault
+from .schema import SCHEMA2
 
 SCHEMA1 = """
 CREATE TABLE repository(id INTEGER PRIMARY KEY CHECK(id=1),
@@ -86,12 +87,18 @@ class Repository:
             except BlockingIOError as exc:
                 raise BackupError("Repository busy", 4) from exc
             self.db = connect(self.root)
-            if self.db.execute("PRAGMA user_version").fetchone()[0] != 1:
+            version = self.db.execute("PRAGMA user_version").fetchone()[0]
+            if version not in (1, 2):
                 raise BackupError("Unsupported schema version", 3)
             if self.db.execute("SELECT format_version FROM repository WHERE id=1").fetchone() != (
                 1,
             ):
                 raise BackupError("Invalid repository", 3)
+            if version == 1:
+                self.db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA2)
+                self.hook("before_migration_commit")
+                self.db.execute("PRAGMA user_version=2")
+                self.db.execute("COMMIT")
             return self
         except BaseException:
             if hasattr(self, "db"):
