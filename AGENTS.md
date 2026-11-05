@@ -4,7 +4,7 @@
 
 Projet Python CLI de sauvegarde locale versionnée et dédupliquée. Stack imposée : Python 3.14, pathlib, hashlib SHA-256, sqlite3, shutil, Typer, Rich, pytest, Ruff et mypy.
 
-Le dépôt est en préparation documentaire. Aucun milestone n'est implémenté. Le plan proposé dans le chat n'a pas été validé et `docs/technical-plan.md` n'existe pas encore. Ne pas présenter ce plan comme approuvé, ni reconstruire ses choix comme des décisions acquises.
+Le plan `docs/technical-plan.md` a été validé explicitement dans le chat le 6 novembre 2026. L'utilisateur autorise l'implémentation séquentielle M1 → M2 → M3 et les fusions lorsque les validations sont vertes, suivies d'une review indépendante finale et de tests. Ne pas redemander les autorisations déjà données ; les reviews indépendantes avant intégration restent requises.
 
 L'autorisation de créer ce fichier, les Skills et Git/GitHub n'autorise aucune implémentation. Avant un travail applicatif, obtenir un plan technique approuvé et une autorisation explicite pour le milestone concerné. Ne pas démarrer le suivant sur la seule base de tests verts.
 

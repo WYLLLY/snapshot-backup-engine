@@ -2,7 +2,7 @@
 
 Projet d'outil Python CLI de sauvegarde locale versionnée et dédupliquée.
 
-**Statut : préparation du projet. Aucun moteur, test applicatif ou workflow CI n'est encore implémenté.** Le plan technique proposé dans le chat reste à valider et n'est pas enregistré dans ce dépôt.
+**Statut : implémentation autorisée, moteur en préparation.** Le [plan technique](docs/technical-plan.md) a été validé le 6 novembre 2026. Aucun milestone n'est encore livré.
 
 ## Objectif prévu
 
