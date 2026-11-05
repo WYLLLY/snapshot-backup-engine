@@ -1,0 +1,259 @@
+FFFFFF.FFFFF.......                                                      [100%]
+=================================== FAILURES ===================================
+__________________________ test_verify_checks_objects __________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_verify_checks_objects0')
+
+    def test_verify_checks_objects(tmp_path):
+        root, _, sid = scenario(tmp_path)
+        with Repository(root) as repo:
+            report = verify(repo)
+            assert not report.errors
+>           assert report.checked == 2
+E           assert 0 == 2
+E            +  where 0 = VerificationReport(checked=0, errors=[], orphans=[]).checked
+
+tests/test_m3.py:36: AssertionError
+_____________________ test_verify_detects_damage[missing] ______________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_verify_detects_damage_mis0')
+damage = 'missing'
+
+    @pytest.mark.parametrize('damage', ['missing', 'truncate', 'symlink'])
+    def test_verify_detects_damage(tmp_path, damage):
+        root, _, _ = scenario(tmp_path)
+        obj = next((root / 'objects').glob('*/*'))
+        if damage == 'missing':
+            obj.unlink()
+        elif damage == 'truncate':
+            obj.chmod(0o600)
+            obj.write_bytes(b'x')
+        else:
+            obj.unlink()
+            obj.symlink_to(tmp_path / 'outside')
+        with Repository(root) as repo:
+>           assert verify(repo).errors
+E           assert []
+E            +  where [] = VerificationReport(checked=0, errors=[], orphans=[]).errors
+E            +    where VerificationReport(checked=0, errors=[], orphans=[]) = verify(<snapshot_backup.catalog.Repository object at 0x10b48f5c0>)
+
+tests/test_m3.py:53: AssertionError
+_____________________ test_verify_detects_damage[truncate] _____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_verify_detects_damage_tru0')
+damage = 'truncate'
+
+    @pytest.mark.parametrize('damage', ['missing', 'truncate', 'symlink'])
+    def test_verify_detects_damage(tmp_path, damage):
+        root, _, _ = scenario(tmp_path)
+        obj = next((root / 'objects').glob('*/*'))
+        if damage == 'missing':
+            obj.unlink()
+        elif damage == 'truncate':
+            obj.chmod(0o600)
+            obj.write_bytes(b'x')
+        else:
+            obj.unlink()
+            obj.symlink_to(tmp_path / 'outside')
+        with Repository(root) as repo:
+>           assert verify(repo).errors
+E           assert []
+E            +  where [] = VerificationReport(checked=0, errors=[], orphans=[]).errors
+E            +    where VerificationReport(checked=0, errors=[], orphans=[]) = verify(<snapshot_backup.catalog.Repository object at 0x10b4a1490>)
+
+tests/test_m3.py:53: AssertionError
+_____________________ test_verify_detects_damage[symlink] ______________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_verify_detects_damage_sym0')
+damage = 'symlink'
+
+    @pytest.mark.parametrize('damage', ['missing', 'truncate', 'symlink'])
+    def test_verify_detects_damage(tmp_path, damage):
+        root, _, _ = scenario(tmp_path)
+        obj = next((root / 'objects').glob('*/*'))
+        if damage == 'missing':
+            obj.unlink()
+        elif damage == 'truncate':
+            obj.chmod(0o600)
+            obj.write_bytes(b'x')
+        else:
+            obj.unlink()
+            obj.symlink_to(tmp_path / 'outside')
+        with Repository(root) as repo:
+>           assert verify(repo).errors
+E           assert []
+E            +  where [] = VerificationReport(checked=0, errors=[], orphans=[]).errors
+E            +    where VerificationReport(checked=0, errors=[], orphans=[]) = verify(<snapshot_backup.catalog.Repository object at 0x10b4ad370>)
+
+tests/test_m3.py:53: AssertionError
+_________________ test_recover_owned_temps_only_and_idempotent _________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_recover_owned_temps_only_0')
+
+    def test_recover_owned_temps_only_and_idempotent(tmp_path):
+        root, _, _ = scenario(tmp_path)
+        operation = root / 'tmp' / str(uuid.uuid4())
+        operation.mkdir()
+        (operation / f'{uuid.uuid4()}.part').write_bytes(b'partial')
+        sentinel = root / 'tmp/unrecognized'
+        sentinel.write_bytes(b'preserve')
+        with Repository(root) as repo:
+            report = recover(repo)
+>           assert report.removed == 1
+E           assert 0 == 1
+E            +  where 0 = RecoveryReport(removed=0, warnings=[]).removed
+
+tests/test_m3.py:66: AssertionError
+________________________ test_valid_orphan_is_retained _________________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_valid_orphan_is_retained0')
+
+    def test_valid_orphan_is_retained(tmp_path):
+        root, source, _ = scenario(tmp_path)
+        def fail(point):
+            if point == 'object_durable':
+                raise OSError('stop before catalog')
+        (source / 'a').write_bytes(b'new orphan')
+        with Repository(root, fail) as repo:
+            with pytest.raises(OSError):
+                backup(repo, source)
+            report = verify(repo)
+            assert not report.errors
+>           assert report.orphans
+E           assert []
+E            +  where [] = VerificationReport(checked=0, errors=[], orphans=[]).orphans
+
+tests/test_m3.py:84: AssertionError
+____________________ test_kill_backup_recovery[after_chunk] ____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte0')
+checkpoint = 'after_chunk'
+
+    @pytest.mark.parametrize('checkpoint', ['before_temp', 'after_chunk', 'before_validation',
+        'before_sync', 'after_link', 'object_durable', 'after_entry', 'before_header',
+        'before_commit', 'after_commit'])
+    def test_kill_backup_recovery(tmp_path, checkpoint):
+        root, source, old = scenario(tmp_path)
+        (source / 'a').write_bytes(b'new data' * 200000)
+        kill_at(root, source, checkpoint, old, tmp_path / 'unused')
+        with Repository(root) as repo:
+            expected = 2 if checkpoint == 'after_commit' else 1
+            assert repo.db.execute('SELECT count(*) FROM snapshots').fetchone()[0] == expected
+            assert not verify(repo).errors
+            recover(repo)
+>           assert not list((root / 'tmp').iterdir())
+E           AssertionError: assert not [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte0/repo/tmp/0d4152de-75b6-4f81-8617-d2a8380095bf')]
+E            +  where [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte0/repo/tmp/0d4152de-75b6-4f81-8617-d2a8380095bf')] = list(<generator object Path.iterdir.<locals>.<genexpr> at 0x10b508220>)
+E            +    where <generator object Path.iterdir.<locals>.<genexpr> at 0x10b508220> = iterdir()
+E            +      where iterdir = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte0/repo') / 'tmp').iterdir
+
+tests/test_m3.py:139: AssertionError
+_________________ test_kill_backup_recovery[before_validation] _________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo1')
+checkpoint = 'before_validation'
+
+    @pytest.mark.parametrize('checkpoint', ['before_temp', 'after_chunk', 'before_validation',
+        'before_sync', 'after_link', 'object_durable', 'after_entry', 'before_header',
+        'before_commit', 'after_commit'])
+    def test_kill_backup_recovery(tmp_path, checkpoint):
+        root, source, old = scenario(tmp_path)
+        (source / 'a').write_bytes(b'new data' * 200000)
+        kill_at(root, source, checkpoint, old, tmp_path / 'unused')
+        with Repository(root) as repo:
+            expected = 2 if checkpoint == 'after_commit' else 1
+            assert repo.db.execute('SELECT count(*) FROM snapshots').fetchone()[0] == expected
+            assert not verify(repo).errors
+            recover(repo)
+>           assert not list((root / 'tmp').iterdir())
+E           AssertionError: assert not [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo1/repo/tmp/c362308b-6919-4ce2-8cc8-f139e45a274b')]
+E            +  where [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo1/repo/tmp/c362308b-6919-4ce2-8cc8-f139e45a274b')] = list(<generator object Path.iterdir.<locals>.<genexpr> at 0x10b50aa70>)
+E            +    where <generator object Path.iterdir.<locals>.<genexpr> at 0x10b50aa70> = iterdir()
+E            +      where iterdir = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo1/repo') / 'tmp').iterdir
+
+tests/test_m3.py:139: AssertionError
+____________________ test_kill_backup_recovery[before_sync] ____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo2')
+checkpoint = 'before_sync'
+
+    @pytest.mark.parametrize('checkpoint', ['before_temp', 'after_chunk', 'before_validation',
+        'before_sync', 'after_link', 'object_durable', 'after_entry', 'before_header',
+        'before_commit', 'after_commit'])
+    def test_kill_backup_recovery(tmp_path, checkpoint):
+        root, source, old = scenario(tmp_path)
+        (source / 'a').write_bytes(b'new data' * 200000)
+        kill_at(root, source, checkpoint, old, tmp_path / 'unused')
+        with Repository(root) as repo:
+            expected = 2 if checkpoint == 'after_commit' else 1
+            assert repo.db.execute('SELECT count(*) FROM snapshots').fetchone()[0] == expected
+            assert not verify(repo).errors
+            recover(repo)
+>           assert not list((root / 'tmp').iterdir())
+E           AssertionError: assert not [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo2/repo/tmp/105045f6-2d04-4501-8718-27f1b605d16f')]
+E            +  where [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo2/repo/tmp/105045f6-2d04-4501-8718-27f1b605d16f')] = list(<generator object Path.iterdir.<locals>.<genexpr> at 0x10b50b5b0>)
+E            +    where <generator object Path.iterdir.<locals>.<genexpr> at 0x10b50b5b0> = iterdir()
+E            +      where iterdir = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_befo2/repo') / 'tmp').iterdir
+
+tests/test_m3.py:139: AssertionError
+____________________ test_kill_backup_recovery[after_link] _____________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte1')
+checkpoint = 'after_link'
+
+    @pytest.mark.parametrize('checkpoint', ['before_temp', 'after_chunk', 'before_validation',
+        'before_sync', 'after_link', 'object_durable', 'after_entry', 'before_header',
+        'before_commit', 'after_commit'])
+    def test_kill_backup_recovery(tmp_path, checkpoint):
+        root, source, old = scenario(tmp_path)
+        (source / 'a').write_bytes(b'new data' * 200000)
+        kill_at(root, source, checkpoint, old, tmp_path / 'unused')
+        with Repository(root) as repo:
+            expected = 2 if checkpoint == 'after_commit' else 1
+            assert repo.db.execute('SELECT count(*) FROM snapshots').fetchone()[0] == expected
+            assert not verify(repo).errors
+            recover(repo)
+>           assert not list((root / 'tmp').iterdir())
+E           AssertionError: assert not [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte1/repo/tmp/2b60273a-1318-4dc5-bea8-f805ad498147')]
+E            +  where [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte1/repo/tmp/2b60273a-1318-4dc5-bea8-f805ad498147')] = list(<generator object Path.iterdir.<locals>.<genexpr> at 0x10b51c130>)
+E            +    where <generator object Path.iterdir.<locals>.<genexpr> at 0x10b51c130> = iterdir()
+E            +      where iterdir = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_afte1/repo') / 'tmp').iterdir
+
+tests/test_m3.py:139: AssertionError
+__________________ test_kill_backup_recovery[object_durable] ___________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_obje0')
+checkpoint = 'object_durable'
+
+    @pytest.mark.parametrize('checkpoint', ['before_temp', 'after_chunk', 'before_validation',
+        'before_sync', 'after_link', 'object_durable', 'after_entry', 'before_header',
+        'before_commit', 'after_commit'])
+    def test_kill_backup_recovery(tmp_path, checkpoint):
+        root, source, old = scenario(tmp_path)
+        (source / 'a').write_bytes(b'new data' * 200000)
+        kill_at(root, source, checkpoint, old, tmp_path / 'unused')
+        with Repository(root) as repo:
+            expected = 2 if checkpoint == 'after_commit' else 1
+            assert repo.db.execute('SELECT count(*) FROM snapshots').fetchone()[0] == expected
+            assert not verify(repo).errors
+            recover(repo)
+>           assert not list((root / 'tmp').iterdir())
+E           AssertionError: assert not [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_obje0/repo/tmp/845d5ddd-29c5-4cef-859d-63bf5d36b6f0')]
+E            +  where [PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_obje0/repo/tmp/845d5ddd-29c5-4cef-859d-63bf5d36b6f0')] = list(<generator object Path.iterdir.<locals>.<genexpr> at 0x10b51cd60>)
+E            +    where <generator object Path.iterdir.<locals>.<genexpr> at 0x10b51cd60> = iterdir()
+E            +      where iterdir = (PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-117/test_kill_backup_recovery_obje0/repo') / 'tmp').iterdir
+
+tests/test_m3.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_m3.py::test_verify_checks_objects - assert 0 == 2
+FAILED tests/test_m3.py::test_verify_detects_damage[missing] - assert []
+FAILED tests/test_m3.py::test_verify_detects_damage[truncate] - assert []
+FAILED tests/test_m3.py::test_verify_detects_damage[symlink] - assert []
+FAILED tests/test_m3.py::test_recover_owned_temps_only_and_idempotent - asser...
+FAILED tests/test_m3.py::test_valid_orphan_is_retained - assert []
+FAILED tests/test_m3.py::test_kill_backup_recovery[after_chunk] - AssertionEr...
+FAILED tests/test_m3.py::test_kill_backup_recovery[before_validation] - Asser...
+FAILED tests/test_m3.py::test_kill_backup_recovery[before_sync] - AssertionEr...
+FAILED tests/test_m3.py::test_kill_backup_recovery[after_link] - AssertionErr...
+FAILED tests/test_m3.py::test_kill_backup_recovery[object_durable] - Assertio...
+11 failed, 8 passed in 3.43s

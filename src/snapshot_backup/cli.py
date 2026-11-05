@@ -22,7 +22,13 @@ def execute(action: Callable[[], None]) -> None:
     except BackupError as exc:
         errors.print(str(exc), markup=False)
         raise typer.Exit(exc.code) from exc
-    except (OSError, sqlite3.Error) as exc:
+    except sqlite3.Error as exc:
+        errors.print(str(exc), markup=False)
+        code = getattr(exc, "sqlite_errorcode", 0) & 255
+        raise typer.Exit(
+            3 if code in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB) else 1
+        ) from exc
+    except OSError as exc:
         errors.print(str(exc), markup=False)
         raise typer.Exit(1) from exc
 
@@ -91,5 +97,35 @@ def restore_command(ctx: typer.Context, identifier: str, destination: Path) -> N
     def action() -> None:
         with Repository(ctx.obj) as repo:
             restore(repo, identifier, destination)
+
+    execute(action)
+
+
+@app.command("verify")
+def verify_command(
+    ctx: typer.Context, snapshot: Annotated[str | None, typer.Option()] = None
+) -> None:
+    from .maintenance import verify
+
+    def action() -> None:
+        with Repository(ctx.obj) as repo:
+            report = verify(repo, snapshot)
+            console.print(repr(report), markup=False)
+            if report.errors:
+                raise BackupError("Integrity verification failed", 3)
+
+    execute(action)
+
+
+@app.command("recover")
+def recover_command(ctx: typer.Context) -> None:
+    from .maintenance import recover
+
+    def action() -> None:
+        with Repository(ctx.obj) as repo:
+            report = recover(repo)
+            console.print(repr(report), markup=False)
+            if report.errors:
+                raise BackupError("Recovery found integrity errors", 3)
 
     execute(action)
