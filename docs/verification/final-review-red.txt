@@ -1,0 +1,146 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_______________ test_control_database_alias_cannot_mutate_source _______________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_control_database_alias_ca0')
+
+    def test_control_database_alias_cannot_mutate_source(tmp_path):
+        root, source, _ = setup_repo(tmp_path)
+        alias = source / 'database-alias'
+        os.link(root / 'metadata.sqlite3', alias)
+        before = hashlib.sha256(alias.read_bytes()).hexdigest()
+        result = CliRunner().invoke(app, ['--repo', str(root), 'backup', str(source)])
+>       assert result.exit_code == 3
+E       assert 0 == 3
+E        +  where 0 = <Result okay>.exit_code
+
+tests/test_final_review.py:29: AssertionError
+__________ test_shared_sqlite_sidecar_rejected_before_open[-journal] ___________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_shared_sqlite_sidecar_rej0')
+suffix = '-journal'
+
+    @pytest.mark.parametrize('suffix', ['-journal', '-wal', '-shm'])
+    def test_shared_sqlite_sidecar_rejected_before_open(tmp_path, suffix):
+        root, source, _ = setup_repo(tmp_path)
+        sidecar = root / f'metadata.sqlite3{suffix}'
+        sidecar.write_bytes(b'preserve linked control file')
+        alias = source / 'sidecar-alias'
+        os.link(sidecar, alias)
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_final_review.py:40: Failed
+____________ test_shared_sqlite_sidecar_rejected_before_open[-wal] _____________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_shared_sqlite_sidecar_rej1')
+suffix = '-wal'
+
+    @pytest.mark.parametrize('suffix', ['-journal', '-wal', '-shm'])
+    def test_shared_sqlite_sidecar_rejected_before_open(tmp_path, suffix):
+        root, source, _ = setup_repo(tmp_path)
+        sidecar = root / f'metadata.sqlite3{suffix}'
+        sidecar.write_bytes(b'preserve linked control file')
+        alias = source / 'sidecar-alias'
+        os.link(sidecar, alias)
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_final_review.py:40: Failed
+____________ test_shared_sqlite_sidecar_rejected_before_open[-shm] _____________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_shared_sqlite_sidecar_rej2')
+suffix = '-shm'
+
+    @pytest.mark.parametrize('suffix', ['-journal', '-wal', '-shm'])
+    def test_shared_sqlite_sidecar_rejected_before_open(tmp_path, suffix):
+        root, source, _ = setup_repo(tmp_path)
+        sidecar = root / f'metadata.sqlite3{suffix}'
+        sidecar.write_bytes(b'preserve linked control file')
+        alias = source / 'sidecar-alias'
+        os.link(sidecar, alias)
+>       with pytest.raises(BackupError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackupError
+
+tests/test_final_review.py:40: Failed
+________________ test_invalid_cas_root_integrity_exit[missing] _________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_invalid_cas_root_integrit0')
+damage = 'missing'
+
+    @pytest.mark.parametrize('damage', ['missing', 'symlink', 'file'])
+    def test_invalid_cas_root_integrity_exit(tmp_path, damage):
+        import shutil
+        root, _, sid = setup_repo(tmp_path)
+        shutil.rmtree(root / 'objects')
+        if damage == 'symlink':
+            (root / 'objects').symlink_to(tmp_path, target_is_directory=True)
+        elif damage == 'file':
+            (root / 'objects').write_bytes(b'wrong type')
+        runner = CliRunner()
+        prefix = ['--repo', str(root)]
+>       assert runner.invoke(app, prefix + ['verify']).exit_code == 3
+E       AssertionError: assert 1 == 3
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+E        +    where <Result SystemExit(1)> = invoke(app, (['--repo', '/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_invalid_cas_root_integrit0/repo'] + ['verify']))
+E        +      where invoke = <typer.testing.CliRunner object at 0x10bddf9d0>.invoke
+
+tests/test_final_review.py:57: AssertionError
+________________ test_invalid_cas_root_integrity_exit[symlink] _________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_invalid_cas_root_integrit1')
+damage = 'symlink'
+
+    @pytest.mark.parametrize('damage', ['missing', 'symlink', 'file'])
+    def test_invalid_cas_root_integrity_exit(tmp_path, damage):
+        import shutil
+        root, _, sid = setup_repo(tmp_path)
+        shutil.rmtree(root / 'objects')
+        if damage == 'symlink':
+            (root / 'objects').symlink_to(tmp_path, target_is_directory=True)
+        elif damage == 'file':
+            (root / 'objects').write_bytes(b'wrong type')
+        runner = CliRunner()
+        prefix = ['--repo', str(root)]
+>       assert runner.invoke(app, prefix + ['verify']).exit_code == 3
+E       AssertionError: assert 1 == 3
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+E        +    where <Result SystemExit(1)> = invoke(app, (['--repo', '/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_invalid_cas_root_integrit1/repo'] + ['verify']))
+E        +      where invoke = <typer.testing.CliRunner object at 0x10bddf750>.invoke
+
+tests/test_final_review.py:57: AssertionError
+__________________ test_invalid_cas_root_integrity_exit[file] __________________
+
+tmp_path = PosixPath('/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_invalid_cas_root_integrit2')
+damage = 'file'
+
+    @pytest.mark.parametrize('damage', ['missing', 'symlink', 'file'])
+    def test_invalid_cas_root_integrity_exit(tmp_path, damage):
+        import shutil
+        root, _, sid = setup_repo(tmp_path)
+        shutil.rmtree(root / 'objects')
+        if damage == 'symlink':
+            (root / 'objects').symlink_to(tmp_path, target_is_directory=True)
+        elif damage == 'file':
+            (root / 'objects').write_bytes(b'wrong type')
+        runner = CliRunner()
+        prefix = ['--repo', str(root)]
+>       assert runner.invoke(app, prefix + ['verify']).exit_code == 3
+E       AssertionError: assert 1 == 3
+E        +  where 1 = <Result SystemExit(1)>.exit_code
+E        +    where <Result SystemExit(1)> = invoke(app, (['--repo', '/private/var/folders/h6/0xk7s0_s7db7_87hfcpb9mhm0000gp/T/pytest-of-william/pytest-128/test_invalid_cas_root_integrit2/repo'] + ['verify']))
+E        +      where invoke = <typer.testing.CliRunner object at 0x10bea43e0>.invoke
+
+tests/test_final_review.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_final_review.py::test_control_database_alias_cannot_mutate_source
+FAILED tests/test_final_review.py::test_shared_sqlite_sidecar_rejected_before_open[-journal]
+FAILED tests/test_final_review.py::test_shared_sqlite_sidecar_rejected_before_open[-wal]
+FAILED tests/test_final_review.py::test_shared_sqlite_sidecar_rejected_before_open[-shm]
+FAILED tests/test_final_review.py::test_invalid_cas_root_integrity_exit[missing]
+FAILED tests/test_final_review.py::test_invalid_cas_root_integrity_exit[symlink]
+FAILED tests/test_final_review.py::test_invalid_cas_root_integrity_exit[file]
+7 failed in 0.43s

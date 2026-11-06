@@ -53,7 +53,11 @@ def verify(repo: Repository, identifier: str | None = None) -> VerificationRepor
             report.errors.append(f"{sid!r}: {exc}")
     if identifier is None:
         selected.update(dict(repo.db.execute("SELECT digest,size FROM objects")))
-        objects = os.open(repo.root / "objects", DIR_FLAGS)
+        try:
+            objects = os.open(repo.root / "objects", DIR_FLAGS)
+        except OSError as exc:
+            report.errors.append(f"Missing or unsafe object storage root: {exc}")
+            return report
         try:
             for name in sorted(os.listdir(objects)):
                 if re.fullmatch("[0-9a-f]{2}", name) is None:

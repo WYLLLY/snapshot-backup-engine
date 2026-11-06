@@ -1,6 +1,7 @@
 import fcntl
 import os
 import sqlite3
+import stat
 import time
 import uuid
 from pathlib import Path
@@ -28,8 +29,18 @@ CREATE TRIGGER objects_no_delete BEFORE DELETE ON objects
 
 def connect(root: Path, create: bool = False) -> sqlite3.Connection:
     file = root / "metadata.sqlite3"
-    if file.is_symlink():
-        raise BackupError("Database cannot be a symlink", 3)
+    # SQLite can modify its database and sidecars while opening/recovering them.
+    # Reject shared inodes before connect so a source hardlink cannot be written.
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        control = root / f"metadata.sqlite3{suffix}"
+        try:
+            info = control.lstat()
+        except FileNotFoundError:
+            if not suffix and not create:
+                raise BackupError("Database missing", 3) from None
+            continue
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise BackupError(f"Unsafe or shared SQLite control file: {control.name}", 3)
     db = sqlite3.connect(
         file.as_uri() + ("?mode=rwc" if create else "?mode=rw"), uri=True, autocommit=True
     )
@@ -90,6 +101,12 @@ class Repository:
                 fcntl.flock(self.lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise BackupError("Repository busy", 4) from exc
+            for name in ("objects", "tmp"):
+                try:
+                    directory = os.open(self.root / name, DIR_FLAGS)
+                except OSError as exc:
+                    raise BackupError(f"Missing or unsafe repository directory: {name}", 3) from exc
+                os.close(directory)
             self.db = connect(self.root)
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
             if version not in (1, 2):

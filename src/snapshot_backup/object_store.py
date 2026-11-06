@@ -31,7 +31,10 @@ class ObjectStore:
         self.root, self.hook = root, hook
 
     def validate(self, obj: ObjectInfo) -> None:
-        parent = os.open(self.root / "objects", DIR_FLAGS)
+        try:
+            parent = os.open(self.root / "objects", DIR_FLAGS)
+        except OSError as exc:
+            raise BackupError("Missing or unsafe object storage root", 3) from exc
         try:
             shard = os.open(obj.digest[:2], DIR_FLAGS, dir_fd=parent)
             try:
