@@ -21,8 +21,8 @@ Régressions supplémentaires : alias d'une base v1 refusé avant migration, per
 
 - PASS : `.venv/bin/pytest -q` — 89 passed, 0 failed, 0 errors, 0 skipped ; final-review-green.txt.
 - PASS : Ruff check / format --check, mypy strict sur dix modules et pip check.
-- Review indépendante des corrections : en cours avant fusion.
-- CI de la PR de correction : à exécuter et attendre avant fusion.
+- Review indépendante globale après corrections : PASS, aucun défaut bloquant restant relevé. Le reviewer a rejoué 89 tests, Ruff lint/format, mypy strict, pip check, CLI installée et diff-check. Probes supplémentaires : symlinks sur base et trois sidecars refusés sans modifier une sentinelle externe ; base FIFO refusée sans blocage.
+- CI de la correction f3318f9 : PASS sur Ubuntu et macOS, événements push et pull_request (quatre checks). Runs : https://github.com/WYLLLY/snapshot-backup-engine/actions/runs/42159241382 et https://github.com/WYLLLY/snapshot-backup-engine/actions/runs/42159246601 . Les modifications ultérieures de ce rapport sont documentaires ; les checks de la tête de PR sont également contrôlés avant fusion.
 - SKIPPED : coupure électrique physique, aucune résistance matérielle déduite des SIGKILL.
 
 Les limites du README restent applicables : source active sans instantané global, filesystem local, racines stables, compte de confiance, restauration atomique par fichier. Aucune protection prétendue contre un acteur modifiant les hardlinks après le contrôle.
