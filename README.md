@@ -79,7 +79,7 @@ Codes : 0 succès ; 1 E/S ou source ; 2 argument/chemin ; 3 intégrité ; 4 dép
 - Les chemins absolus, dot/dotdot, séparateurs répétés, antislash, deux-points, NUL, contrôles et noms non UTF-8 sont refusés. Les autres noms Unicode ne sont pas normalisés. Une collision de casse à destination échoue sans écrasement.
 - Les ouvertures relatives à des descripteurs ne suivent pas les symlinks. Les racines doivent rester stables ; un administrateur ou processus hostile du même compte pouvant déplacer les racines n'est pas couvert par ce modèle.
 - rwx ordinaires et mtime_ns sont conservés selon la précision du filesystem. Aucun propriétaire, ACL, xattr, resource fork, bit spécial ou disposition sparse n'est conservé.
-- Les hardlinks source donnent des fichiers restaurés indépendants. Aucun hardlink vers les objets CAS.
+- Les hardlinks source donnent des fichiers restaurés indépendants. Aucun hardlink vers les objets CAS. Les fichiers de contrôle SQLite du dépôt (base, journal, WAL et SHM) doivent être réguliers et posséder un seul lien physique : une copie partagée avec une source fait refuser le dépôt avant ouverture ou récupération SQLite.
 
 ## Atomicité et récupération
 
@@ -108,6 +108,6 @@ Les tests SIGKILL valident des morts de processus. La résistance à une vraie c
 .venv/bin/mypy --strict src
 ```
 
-TDD Red → Green → Refactor, preuves conservées dans [M1](docs/verification/m1.md), [M2](docs/verification/m2.md) et [M3](docs/verification/m3.md). Tests sur fichiers/SQLite réels, contraintes, concurrence inter-processus, injections d'E/S et SIGKILL piloté par barrières. La CI exécute Python 3.14 sur Ubuntu et macOS avec actions épinglées par SHA et résultats JUnit.
+TDD Red → Green → Refactor, preuves conservées dans [M1](docs/verification/m1.md), [M2](docs/verification/m2.md) et [M3](docs/verification/m3.md), puis les [corrections de la review finale](docs/verification/final-review.md). Tests sur fichiers/SQLite réels, contraintes, concurrence inter-processus, injections d'E/S et SIGKILL piloté par barrières. La CI exécute Python 3.14 sur Ubuntu et macOS avec actions épinglées par SHA et résultats JUnit.
 
 Architecture compacte : CLI → services backup/restore/maintenance → filesystem, CAS et catalogue SQLite ; modèles immuables et responsabilités séparées. Les Skills de milestone et de review sont référencés dans AGENTS.md. Aucune fusion sans autorisation utilisateur et review indépendante.
