@@ -84,3 +84,41 @@ def test_cas_loss_during_open_session_is_integrity_error(tmp_path):
         with pytest.raises(BackupError) as failure:
             repo.store.validate(ObjectInfo(digest, size))
         assert failure.value.code == 3
+
+
+def test_deep_tree_round_trips_with_small_descriptor_budget(tmp_path):
+    import subprocess
+    import sys
+
+    root, source, old_snapshot = setup_repo(tmp_path)
+    leaf = source
+    for _ in range(72):
+        leaf = leaf / "d"
+        leaf.mkdir()
+    (leaf / "data").write_bytes(b"deep source")
+
+    script = """
+import resource
+import sys
+from snapshot_backup.cli import app
+
+_, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+resource.setrlimit(resource.RLIMIT_NOFILE, (64, hard))
+app()
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script, "--repo", str(root), "backup", str(source)],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    new_snapshot = result.stdout.strip()
+    assert new_snapshot != old_snapshot
+    runner = CliRunner()
+    assert runner.invoke(app, ["--repo", str(root), "verify"]).exit_code == 0
+    destination = tmp_path / "restored"
+    result = runner.invoke(app, ["--repo", str(root), "restore", new_snapshot, str(destination)])
+    assert result.exit_code == 0, result.output
+    assert (destination / leaf.relative_to(source) / "data").read_bytes() == b"deep source"
