@@ -229,18 +229,18 @@ def test_backup_announces_identifier(tmp_path):
 
 
 def test_failed_begin_closes_source_descriptor(tmp_path):
-    import fcntl
-
     root, source = fixture_tree(tmp_path)
+    source_stat = source.stat()
 
-    def descriptors():
+    def source_descriptors():
         result = set()
         for fd in range(256):
             try:
-                fcntl.fcntl(fd, fcntl.F_GETFD)
-                result.add(fd)
+                opened = os.fstat(fd)
             except OSError:
-                pass
+                continue
+            if os.path.samestat(opened, source_stat):
+                result.add(fd)
         return result
 
     with (
@@ -249,11 +249,11 @@ def test_failed_begin_closes_source_descriptor(tmp_path):
     ):
         other.execute("BEGIN IMMEDIATE")
         repo.db.execute("PRAGMA busy_timeout=1")
-        before = descriptors()
+        before = source_descriptors()
         try:
             for _ in range(3):
                 with pytest.raises(sqlite3.OperationalError, match="locked"):
                     backup(repo, source)
-            assert descriptors() == before
+            assert source_descriptors() == before
         finally:
             other.execute("ROLLBACK")

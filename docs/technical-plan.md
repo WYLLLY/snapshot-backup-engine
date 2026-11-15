@@ -131,7 +131,7 @@ Branches feature/m1-object-store, feature/m2-snapshots, feature/m3-recovery-ci ;
 
 CI M3 : Python3.14 Linux/macOS, actions officielles épinglées par SHA, installation reproductible par versions verrouillées, Ruff check + format --check, mypy strict, pytest sans filtre, CLI installée testée. Pas de pytest parallèle. Rapporter PASS/FAIL/SKIPPED et nombres distincts (passed/failed/errors/skipped). Un contrôle requis ignoré n'est pas vert.
 
-Complexité : O(N log N) au plus pour tri, O(B+R) pour octets lus et objets revérifiés, plus relectures de validation ; mémoire O(N) métadonnées et buffers bornés ; CAS O(contenus distincts), manifestes O(N) par snapshot.
+Complexité : O(N log N) au plus pour le tri et O(B+R) pour les octets lus et les objets revérifiés. Le parcours itératif rouvre les dossiers composant par composant depuis le descripteur racine et revérifie leurs empreintes en fin de parcours. Le coût supplémentaire est proportionnel à la somme des profondeurs des chemins rouverts. Le nombre de descripteurs ouverts ne dépend pas de la profondeur. Mémoire O(N) métadonnées et buffers bornés ; CAS O(contenus distincts), manifestes O(N) par snapshot.
 
 README français : installation, commandes, garanties/limites, politiques symlinks/permissions, récupération et démo jetable. S1 contient deux fichiers identiques, un distinct et un dossier vide ; l'opérateur renomme, modifie, supprime et ajoute une copie du premier contenu ; S2 crée un seul nouvel objet. Restaurer S1/S2 séparément, comparer arbres et métadonnées, refaire backup sans nouvel objet, verify. Démo corruption seulement sur copie jetable ; aucune métrique inventée.
 
