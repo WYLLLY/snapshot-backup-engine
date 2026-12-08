@@ -92,7 +92,7 @@ Après interruption, rouvrir normalement le dépôt : SQLite récupère son prop
 
 Une initialisation interrompue sans métadonnées valides n'est pas un dépôt sain ; choisir un autre chemin après diagnostic. Une corruption est détectée, sans réparation automatique ni mécanisme d'authentification contre une modification malveillante complète du dépôt.
 
-La restauration est atomique par fichier : ses temporaires restent dans la destination et sont vérifiés avant publication. Un arrêt peut laisser un arbre partiel ; recommencer dans une autre destination. Recover ne supprime jamais un arbre restauré.
+La restauration est atomique par fichier : ses temporaires restent dans la destination et sont vérifiés avant publication. Un arrêt peut laisser un arbre partiel ; recommencer dans une autre destination. Recover ne supprime jamais un arbre restauré. Ne jamais utiliser un arbre issu d’une commande interrompue ou terminée en erreur : succès de la commande et vérification font partie de la procédure de restauration. Le dépôt contient les octets des sauvegardes et le catalogue SQLite en clair ; SHA-256 vérifie l’intégrité, il ne chiffre pas les données. Pour des sources sensibles, conserver dépôt et destination sur un volume chiffré appartenant à l’opérateur et ne pas les partager.
 
 ## Limites de cohérence
 
