@@ -86,7 +86,7 @@ Codes : 0 succès ; 1 E/S ou source ; 2 argument/chemin ; 3 intégrité ; 4 dép
 
 Layout : `metadata.sqlite3`, `.lock`, `objects/ab/<sha256>` et `tmp/<uuid>/<uuid>.part`. Dossiers 0700, temporaires 0600 et objets 0400. Un objet final est validé par relecture puis synchronisé, publié sans écrasement et ses dossiers synchronisés avant référence SQL. Un objet existant est revérifié, jamais réparé par remplacement silencieux.
 
-SQLite utilise transactions explicites, contraintes STRICT, clés étrangères activées par connexion, journal DELETE et synchronous=EXTRA. Un unique commit publie le manifeste complet et son en-tête immuables. La migration v1→v2 est transactionnelle. Les commandes sont sérialisées par flock ; ne jamais supprimer `.lock` pour débloquer un processus.
+SQLite utilise transactions explicites, contraintes STRICT, clés étrangères activées par connexion, journal DELETE et synchronous=EXTRA. Un unique commit publie le manifeste complet et son en-tête immuables. La migration v1→v2 est transactionnelle. Le premier processus garde le verrou exclusif jusqu’à la fin des écritures. Une deuxième commande reçoit immédiatement `Repository busy` (code 4) et peut être relancée après la fin de la première. Conserver le fichier `.lock` en place.
 
 Après interruption, rouvrir normalement le dépôt : SQLite récupère son propre journal. Exécuter verify et recover. Recover supprime seulement les temporaires de format reconnu, conserve les fichiers inconnus et tous les objets finaux. Des objets orphelins valides peuvent rester ; ils sont signalés et réutilisables par la sauvegarde suivante. Aucun GC ou effacement de snapshots n'est proposé. Ne jamais supprimer manuellement les journaux SQLite.
 

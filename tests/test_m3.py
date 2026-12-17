@@ -308,3 +308,33 @@ def test_cli_interruption_exit_130(tmp_path, monkeypatch):
     monkeypatch.setattr(Repository, "initialize", interrupt)
     result = CliRunner().invoke(app, ["--repo", str(tmp_path / "repo"), "init"])
     assert result.exit_code == 130
+
+
+@pytest.mark.parametrize(
+    ("checkpoint", "message"),
+    [
+        ("restore_after_copy", "Restored content failed verification"),
+        ("restore_before_link", "Destination name collision"),
+    ],
+)
+def test_restore_publication_failure_preserves_existing_bytes(tmp_path, checkpoint, message):
+    root, source, sid = scenario(tmp_path)
+    destination = tmp_path / "dest"
+
+    def inject(point):
+        if point != checkpoint:
+            return
+        if point == "restore_after_copy":
+            (part,) = destination.glob("*.part")
+            part.write_bytes(b"corrupt")
+        else:
+            (destination / "a").write_bytes(b"existing destination")
+
+    with Repository(root, inject) as repo, pytest.raises(BackupError, match=message):
+        restore(repo, sid, destination)
+    assert (source / "a").read_bytes() == b"original"
+    assert not list(destination.rglob("*.part"))
+    if checkpoint == "restore_before_link":
+        assert (destination / "a").read_bytes() == b"existing destination"
+    else:
+        assert not (destination / "a").exists()
